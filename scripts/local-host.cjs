@@ -32,7 +32,8 @@ function createHost({root=path.join(__dirname,'..'),photo=null,now=Date.now}={})
   return{...keep(await run(place)),hit:'MISS'};
  }
  const server=http.createServer(async(req,res)=>{try{
-  const url=new URL(req.url,'http://local');for(const h of site)res.setHeader(h.key,h.value);
+  const url=new URL(req.url,'http://local');res.setHeader('access-control-allow-origin','*'); // the host sends this with every file
+  for(const h of site)res.setHeader(h.key,h.value);
   const full=file(url.pathname);
   const send=(status,headers,body)=>{for(const[k,v]of Object.entries(headers))if(k!=='vercel-cdn-cache-control')res.setHeader(k,v);
    if(status===200&&headers.etag&&req.headers['if-none-match']===headers.etag){res.statusCode=304;return res.end()}
