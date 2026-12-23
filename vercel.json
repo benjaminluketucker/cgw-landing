@@ -69,6 +69,18 @@
   ],
   "rewrites": [
     {
+      "source": "/article/:reference([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|[a-z0-9][a-z0-9._~-]{0,179})",
+      "missing": [
+        { "type": "query", "key": "returnTo" },
+        { "type": "query", "key": "articleSource", "value": "premium" }
+      ],
+      "destination": "https://free.coolgirlwears.app/api/smart-article-link?linkPath=article/:reference"
+    },
+    { "source": "/api/smart-article-link", "destination": "https://free.coolgirlwears.app/api/smart-article-link" },
+    { "source": "/assets/smart-links/:path*", "destination": "https://free.coolgirlwears.app/assets/smart-links/:path*" },
+    { "source": "/weekly-edit/:edition([0-9]{4}-[0-9]{2}-[0-9]{2})/:file", "destination": "https://free.coolgirlwears.app/weekly-edit/:edition/:file" },
+    { "source": "/free-thumbnails/:file", "destination": "https://free.coolgirlwears.app/free-thumbnails/:file" },
+    {
       "source": "/brand/:id",
       "destination": "/open/article"
     },
