@@ -10,7 +10,7 @@ const PHOTOS='https://zsmnkwrkznvqyodlqmvy.supabase.co/storage/v1/object/public/
 // ask leaves the kept answer where it is. Readers' own browsers check each time, as they do for today's files.
 const KEEP='max-age=10, stale-while-revalidate=31536000, stale-if-error=31536000',PAUSE=10e3,MAX=2e6;
 
-function createHandler({fetchImpl=fetch,listUrl=process.env.CGW_WEBSITE_PHOTOS_LIST||LIST,photoHost=process.env.CGW_WEBSITE_PHOTOS_HOST||PHOTOS,now=Date.now,listMs=800,photoMs=2000}={}){
+function createHandler({fetchImpl=fetch,listUrl=process.env.CGW_WEBSITE_PHOTOS_LIST||LIST,photoHost=process.env.CGW_WEBSITE_PHOTOS_HOST||PHOTOS,now=Date.now,listMs=400,photoMs=2000}={}){
  let pausedUntil=0;
  async function readList(){
   if(now()<pausedUntil)throw Error('list paused');
