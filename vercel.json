@@ -1,6 +1,13 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "functions": {
+    "api/photo.js": {
+      "includeFiles": "assets/{welcome-sienna.webp,f-weekly-edit-2.webp,f-shop-the-feed-2.webp,f-saved-2.webp,og-logo.png}",
+      "maxDuration": 10,
+      "regions": ["syd1"]
+    }
+  },
   "redirects": [
     {
       "source": "/account-deletion",
@@ -68,6 +75,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/assets/website/:place", "destination": "/api/photo?place=:place" },
     {
       "source": "/article/:reference([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|[a-z0-9][a-z0-9._~-]{0,179})",
       "missing": [

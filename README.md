@@ -1,6 +1,6 @@
 # Cool Girl Wears — landing site
 
-Public site for the Cool Girl Wears iOS app at coolgirlwears.app. Plain static HTML, CSS and one small script. No framework, no build step, no analytics, no cookies.
+Public site for the Cool Girl Wears iOS app at coolgirlwears.app. Plain static HTML, CSS and a few small scripts, and one function for the photos. No framework, no build step, no analytics, no cookies.
 
 ## Pages
 
@@ -23,4 +23,4 @@ Clean URLs come from `vercel.json` (`cleanUrls: true`). Deploy the repo root as 
 
 ## Assets
 
-`assets/app-store-badge.svg` is Apple's official black "Download on the App Store" badge. Photography is WebP. `assets/og-logo.png` (1024×1024, the app icon) is the share image (Ben, 9 Oct: link previews show the CGW logo); `assets/og-image.png` is the old 1200×630 wide version, kept for cached previews. Favicons at the root are cut from `assets/cgw-icon-1024.png`.
+`assets/app-store-badge.svg` is Apple's official black "Download on the App Store" badge. Photography is WebP. The opening photo, the three photos under it and the share picture sit at fixed addresses (`/assets/website/<place>`, answered by `api/photo.js`): they can be changed from Mission Control without a new build, and show the files here until they are. `node scripts/local-host.cjs` runs the site on this computer. `assets/og-logo.png` (1024×1024, the app icon) is the share image (Ben, 9 Oct: link previews show the CGW logo); `assets/og-image.png` is the old 1200×630 wide version, kept for cached previews. Favicons at the root are cut from `assets/cgw-icon-1024.png`.
