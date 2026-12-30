@@ -14,10 +14,16 @@ function browser(path, options = {}) {
  const run = () => { for(const file of ['article-links.js','app-links.js'])vm.runInContext(fs.readFileSync(require.resolve('../open/'+file),'utf8'),context); };
  run(); return {calls,button,banner,run,get state() {return state;},listeners};
 }
-for (const [path,target] of [
- ['/article/'+id+'?articleSource=weekly_edit&utm_source=email','cgw://article/'+id+'?articleSource=weekly_edit'],
- ['/open/weekly-edit?edition='+edition+'&utm_source=email','cgw://week/'+edition],
- ['/open/shop-the-feed?utm_source=email','cgw://shop-the-feed'],
+// The button's own address (CGW-5053): an edition, Shop the Feed and an article have one the installed app answers
+// by itself, with the App Store behind it where no app does. Every other page keeps the app's own name on the button.
+const tapHost = 'https://free.coolgirlwears.app/';
+for (const [path,target,tap] of [
+ ['/article/'+id+'?articleSource=weekly_edit&utm_source=email','cgw://article/'+id+'?articleSource=weekly_edit',tapHost+'article/'+id+'?articleSource=weekly_edit&cgwAction=store&utm_source=email'],
+ ['/open/weekly-edit?edition='+edition+'&utm_source=email','cgw://week/'+edition,tapHost+'week/'+edition+'?cgwAction=store&utm_source=email'],
+ ['/open/shop-the-feed?utm_source=email','cgw://shop-the-feed',tapHost+'shop-the-feed?cgwAction=store&utm_source=email'],
+ ['/open/weekly-edit?edition='+edition,'cgw://week/'+edition,tapHost+'week/'+edition+'?cgwAction=store'],
+ ['/open/weekly-edit?edition='+edition+'&utm_source=a%20b&utm_source=email','cgw://week/'+edition,tapHost+'week/'+edition+'?cgwAction=store'],
+ ['/article/'+id+'?utm_source=E-mail','cgw://article/'+id,tapHost+'article/'+id+'?cgwAction=store'],
  ['/shop-the-feed?post='+id+'&brand=zara','cgw://shop-the-feed?post='+id+'&brand=zara'],
  ['/brand/published-brand~'+id+'~0','cgw://brand/published-brand~'+id+'~0'],
  ['/open/shop-the-feed?post='+id,'cgw://content/'+id+'?articleSource=shop_the_feed'],
@@ -25,14 +31,18 @@ for (const [path,target] of [
  ['/open/discover','cgw://discover'],
  ['/open/weekly-edit','cgw://']
 ])test('one exact iOS handoff, manual fallback and no refresh retry: '+path,()=>{
- const b=browser(path); assert.deepEqual(b.calls,[target]); assert.equal(b.button.href,target); assert.equal(b.button.hidden,false); assert.equal(b.state.reader,'retained'); b.run(); assert.deepEqual(b.calls,[target]); assert.match(b.banner.content,new RegExp('app-argument='+target.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
- const reload=browser(path,{state:b.state});assert.deepEqual(reload.calls,[]);assert.equal(reload.button.href,target);
+ const b=browser(path); assert.deepEqual(b.calls,[target]); assert.equal(b.button.href,tap??target); assert.equal(b.button.hidden,false); assert.equal(b.state.reader,'retained'); b.run(); assert.deepEqual(b.calls,[target]); assert.match(b.banner.content,new RegExp('app-argument='+target.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+ const reload=browser(path,{state:b.state});assert.deepEqual(reload.calls,[]);assert.equal(reload.button.href,tap??target);
 });
 for(const ua of ['Android Chrome/141','Macintosh Safari/605','Windows Chrome/141'])test('no auto-open on '+ua,()=>assert.deepEqual(browser('/article/'+id,{ua,platform:'Linux'}).calls,[]));
 test('desktop-mode iPad opens the same pinned edition',()=>assert.deepEqual(browser('/open/weekly-edit?edition='+edition,{ua:'Macintosh Safari/605',platform:'MacIntel',touch:5}).calls,['cgw://week/'+edition]));
-for(const opts of [{hidden:true},{prerendering:true},{historyBlocked:true}])test('manual fallback without automatic attempt: '+JSON.stringify(opts),()=>{const b=browser('/article/'+id,opts);assert.deepEqual(b.calls,[]);assert.equal(b.button.href,'cgw://article/'+id);});
-test('blocked scheme remains one attempt with working manual link',()=>{const b=browser('/article/'+id,{blocked:true});b.run();assert.deepEqual(b.calls,['cgw://article/'+id]);assert.equal(b.button.href,b.calls[0]);});
+for(const opts of [{hidden:true},{prerendering:true},{historyBlocked:true}])test('manual fallback without automatic attempt: '+JSON.stringify(opts),()=>{const b=browser('/article/'+id,opts);assert.deepEqual(b.calls,[]);assert.equal(b.button.href,tapHost+'article/'+id+'?cgwAction=store');});
+test('blocked scheme remains one attempt with working manual link',()=>{const b=browser('/article/'+id,{blocked:true});b.run();assert.deepEqual(b.calls,['cgw://article/'+id]);assert.equal(b.button.href,tapHost+'article/'+id+'?cgwAction=store');});
 for(const path of ['/open/weekly-edit?edition=../secret','/open/weekly-edit?edition=x&edition=y','/open/weekly-edit?edition=','/open/shop-the-feed?post=bad','/open/shop-the-feed?post='+id+'&post='+id,'/article/%2fadmin','/open/unknown','/shop-the-feed?post='+id+'&brand=../x','/brand/%2fadmin'])test('invalid identity never opens home: '+path,()=>assert.deepEqual(browser(path).calls,[]));
 test('all fallback documents show the approved simple choices and load the common handoff',()=>{
  for(const page of ['article','weekly-edit','shop-the-feed','discover']){const html=fs.readFileSync(require.resolve('../open/'+page+'.html'),'utf8');assert.match(html,/Open in the Cool Girl Wears app/);assert.match(html,/Don't have it\? Get it on the App Store/);assert.match(html,/https:\/\/apps.apple.com/);assert.match(html,/src="\/open\/app-links.js"/);assert.doesNotMatch(html,/free\.coolgirlwears|href="cgw:\/\/"/);}
+});
+test('the button\'s own address is one of three fixed shapes on one fixed host, and nothing she typed reaches it',()=>{
+ for(const path of ['/article/'+id+'?articleSource=weekly_edit&returnTo=%2Fdiscover','/content/'+id,'/brand/published-brand~'+id+'~0','/shop-the-feed?post='+id+'&brand=zara','/open/shop-the-feed?post='+id,'/open/discover','/open/weekly-edit','/article/a-published-slug']){const b=browser(path);assert.match(b.button.href,/^cgw:\/\//,path);}
+ for(const path of ['/open/weekly-edit?edition='+edition+'&utm_source=email&cgwAction=open&next=https://example.com','/article/'+id+'?articleSource=weekly_edit&piece=x&utm_campaign=<b>']){const b=browser(path);assert.match(b.button.href,/^https:\/\/free\.coolgirlwears\.app\/(?:week\/[a-z0-9-]+|article\/[0-9a-f-]{36}\?articleSource=weekly_edit)[?&]cgwAction=store(?:&utm_source=email)?$/,path);}
 });

@@ -21,7 +21,20 @@
     else destination = root.CGWArticleLinks?.articleDestination(url.href);
   } catch (_) { return; }
   if (!destination) return; // Never replace an invalid identity with Home.
-  button.setAttribute('href', destination);
+  // The button's own address (CGW-5053). An edition, Shop the Feed and an article also have an address that the
+  // installed app answers by itself: every build since 1.0.1 names that host. A tap on it opens the app on that
+  // page with no question from the browser, and where no app catches it the server there passes her on to the
+  // App Store. She taps one button either way and never reads the address. Every other page keeps the app's own name.
+  let tap;
+  try {
+    const page = /^cgw:\/\/(week\/[a-z0-9][a-z0-9._~-]{0,179}|shop-the-feed|article\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?:\?articleSource=(?:shop_the_feed|weekly_edit|guide|premium))?)$/i.exec(destination);
+    if (page) {
+      const from = new URL(root.location.href).searchParams.getAll('utm_source');
+      const source = from.length === 1 && /^[a-z]{1,24}$/.test(from[0]) ? '&utm_source=' + from[0] : '';
+      tap = 'https://free.coolgirlwears.app/' + page[1] + (page[1].includes('?') ? '&' : '?') + 'cgwAction=store' + source;
+    }
+  } catch (_) { tap = undefined; }
+  button.setAttribute('href', tap || destination);
   const banner = root.document.querySelector('meta[name="apple-itunes-app"]');
   if (banner) banner.setAttribute('content', 'app-id=6812481375, app-argument=' + destination);
   const isiOS = /iPhone|iPad|iPod/.test(root.navigator.userAgent) ||
