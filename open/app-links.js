@@ -41,6 +41,10 @@
     (root.navigator.platform === 'MacIntel' && root.navigator.maxTouchPoints > 1);
   if (!isiOS) return;
   button.hidden = false;
+  // A page whose button opens the app by itself does not also call the app's own name when it opens (CGW-5053).
+  // On a phone without the app that call raised an error box before she could read the page; with the app it was
+  // the browser's question. One tap on the button now does both jobs. Every other page calls once, as before.
+  if (tap) return;
   if (root.document.visibilityState !== 'visible' || root.document.prerendering) return;
   // Mark before navigation. Refresh/back/return cannot cause a launch loop.
   // If history is unavailable, keep the explicit Open link instead.
